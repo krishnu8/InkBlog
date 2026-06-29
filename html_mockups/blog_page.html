@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Architecture of Next-Gen LLMs: Beyond Transformers - inkBlog</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&amp;family=Inter:wght@300;400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#dbe1ff",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e0e3e5",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "surface-tint": "#0053db",
+                        "surface": "#f7f9fb",
+                        "on-primary-fixed": "#00174b",
+                        "inverse-on-surface": "#eff1f3",
+                        "secondary": "#712ae2",
+                        "secondary-container": "#8a4cfc",
+                        "on-background": "#191c1e",
+                        "on-primary-container": "#eeefff",
+                        "surface-container-high": "#e6e8ea",
+                        "primary": "#004ac6",
+                        "error": "#ba1a1a",
+                        "tertiary": "#005e6e",
+                        "primary-container": "#2563eb",
+                        "on-surface-variant": "#434655",
+                        "on-primary": "#ffffff",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#acedff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "surface-bright": "#f7f9fb",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f2f4f6",
+                        "on-surface": "#191c1e",
+                        "on-tertiary-container": "#d7f6ff",
+                        "tertiary-container": "#00788c",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#fffbff",
+                        "on-secondary-fixed": "#25005a",
+                        "surface-dim": "#d8dadc",
+                        "surface-container": "#eceef0",
+                        "background": "#f7f9fb",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "outline-variant": "#c3c6d7",
+                        "secondary-fixed": "#eaddff",
+                        "on-tertiary-fixed": "#001f26",
+                        "inverse-primary": "#b4c5ff",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "surface-container-highest": "#e0e3e5",
+                        "outline": "#737686"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "lg": "40px",
+                        "2xl": "104px",
+                        "xs": "8px",
+                        "container-max": "1280px",
+                        "md": "24px",
+                        "sm": "16px",
+                        "xl": "64px",
+                        "reading-width": "720px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Bricolage Grotesque"],
+                        "display-lg": ["Bricolage Grotesque"],
+                        "body-md": ["Inter"],
+                        "headline-xl": ["Bricolage Grotesque"],
+                        "headline-lg": ["Bricolage Grotesque"],
+                        "body-lg": ["Source Serif 4"], // Override body-lg for editorial feel
+                        "label-md": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "display-lg": ["64px", { "lineHeight": "72px", "letterSpacing": "-0.04em", "fontWeight": "800" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-lg": ["20px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "400" }], // Adjusted for serif readability
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .progress-bar {
+            transform-origin: 0% 50%;
+            transform: scaleX(0);
+            transition: transform 0.1s ease-out;
+        }
+        .ai-gradient-border {
+            position: relative;
+            background: linear-gradient(var(--tw-colors-surface-container-lowest), var(--tw-colors-surface-container-lowest)) padding-box,
+                        linear-gradient(45deg, #7C3AED, #06b6d4) border-box;
+            border: 2px solid transparent;
+            border-radius: 0.75rem;
+        }
+        .ai-gradient-text {
+            background: linear-gradient(45deg, #7C3AED, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body {
+            background-color: theme('colors.surface-container-lowest');
+            color: theme('colors.on-surface');
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pt-16">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/70 dark:bg-surface-dim/70 backdrop-blur-xl border-b border-outline-variant/20 shadow-sm transition-all duration-300" id="navbar">
+<div class="flex justify-between items-center max-w-container-max mx-auto px-md h-16">
+<!-- Brand -->
+<a class="text-headline-lg font-headline-lg font-black tracking-tight text-on-surface dark:text-on-surface" href="#">inkBlog</a>
+<!-- Navigation Links (Desktop) -->
+<div class="hidden md:flex space-x-lg font-body-md text-body-md font-medium">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-colors duration-200" href="#">Essays</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-colors duration-200" href="#">Design</a>
+<a class="text-primary dark:text-primary-fixed-dim border-b-2 border-primary pb-1 Active: scale-95 transition-transform" href="#">Technology</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-colors duration-200" href="#">Archive</a>
+</div>
+<!-- Actions -->
+<div class="flex items-center space-x-sm">
+<button class="hidden sm:flex text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+<button class="hidden sm:flex text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="bg-primary-container text-on-primary px-sm py-xs rounded-full font-label-md hover:bg-primary transition-colors shadow-sm">Subscribe</button>
+</div>
+</div>
+<!-- Reading Progress Bar -->
+<div class="absolute bottom-0 left-0 w-full h-[2px] bg-transparent">
+<div class="progress-bar w-full h-full bg-cyan-400" id="progressBar"></div>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-grow w-full max-w-container-max mx-auto px-sm md:px-lg pt-xl pb-2xl grid grid-cols-1 md:grid-cols-12 gap-lg relative">
+<!-- Left Sidebar: Social Actions (Sticky) -->
+<aside class="hidden md:flex md:col-span-1 lg:col-span-2 flex-col items-end pt-2xl">
+<div class="sticky top-32 flex flex-col space-y-md bg-surface p-sm rounded-full shadow-sm border border-outline-variant/20">
+<button aria-label="Share on Twitter" class="text-on-surface-variant hover:text-[#1DA1F2] transition-colors p-xs rounded-full hover:bg-surface-container">
+<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path></svg>
+</button>
+<button aria-label="Share on LinkedIn" class="text-on-surface-variant hover:text-[#0A66C2] transition-colors p-xs rounded-full hover:bg-surface-container">
+<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path></svg>
+</button>
+<button aria-label="Copy Link" class="text-on-surface-variant hover:text-primary transition-colors p-xs rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="link">link</span>
+</button>
+<div class="h-[1px] w-full bg-outline-variant/30 my-xs"></div>
+<button aria-label="Save Article" class="text-on-surface-variant hover:text-primary transition-colors p-xs rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="bookmark_border">bookmark_border</span>
+</button>
+</div>
+</aside>
+<!-- Center Column: Article Content -->
+<article class="col-span-1 md:col-span-11 lg:col-span-7 flex flex-col items-center">
+<div class="w-full max-w-reading-width">
+<!-- Hero Section -->
+<header class="mb-lg">
+<div class="mb-md">
+<span class="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary font-label-sm uppercase tracking-wider mb-sm">Technology</span>
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-sm leading-tight">The Architecture of Next-Gen LLMs: Beyond Transformers</h1>
+<p class="font-body-md text-body-md text-on-surface-variant text-xl leading-relaxed mb-md">Exploring the foundational shifts in neural network topologies that are enabling faster, more context-aware AI.</p>
+<!-- Author Meta -->
+<div class="flex items-center space-x-sm pt-sm border-t border-outline-variant/20">
+<div class="w-12 h-12 rounded-full bg-surface-container-high overflow-hidden">
+<img alt="Author" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvKF7WZOsQBPpj1-n6HFLtiWXy6Dsczuu7ClZdCNEKse3_83ItoBiNpPDELCLNbEWdGT65ZWvshKfXlXz7xzc-yjCr9ZFPFQonRGd6QXfu7hlx40sUPTYUCGjBOJ30JHZRBGvO7ZJY1whH_5MFUkzhDyZpStHGTVmK6LbfD87y_PT_zfTOdTXTR3Cu0BQ43Y4SSyx0-lQERKBLAAX4bX1nzohSGN1zgi4dpl2yRZTxa959X29608u6a1vsN5M_t7Ez5030YKYyiQ"/>
+</div>
+<div>
+<div class="font-label-md text-on-surface">John Doe</div>
+<div class="font-body-md text-label-sm text-on-surface-variant">Senior AI Researcher · 8 min read</div>
+</div>
+</div>
+</div>
+<!-- Hero Image -->
+<figure class="w-full mb-xl rounded-xl overflow-hidden shadow-sm border border-outline-variant/10">
+<img alt="Abstract representation of neural network architecture" class="w-full h-auto object-cover aspect-[16/9]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5wf75FcIqNcC7_jH4Wgdjcfc3ELV2NRi_PhdOJW8OF9ohpuZ0sHN167-oMm9iT2A_5pLB5R_qP4k3RF9tWWXpntlgBIXjuMQaDjqHFGnjADOenk9rxeY6WpPJF1Nlcuo3fvz09LU4mJ-Jw8wON_msvTnRvAH-8-3Di5sG7Spn8sSG9TqftOffK9uf4lxvA0_VZpUmB0yvRSMN6RPD5rjXu_6j0pJ5QfPNRPeaLglrhVyCxbbfb0W00o9iQ-wgsuNw2wGYlnpPqA"/>
+<figcaption class="text-center font-label-sm text-on-surface-variant mt-xs">Visualizing dynamic state-space models.</figcaption>
+</figure>
+</header>
+<!-- Article Body -->
+<div class="font-body-lg text-body-lg text-on-surface space-y-md">
+<!-- AI Summary -->
+<div class="ai-gradient-border p-md mb-xl shadow-sm backdrop-blur-sm bg-surface-container-lowest/80">
+<div class="flex items-center space-x-xs mb-xs">
+<span class="material-symbols-outlined ai-gradient-text" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-label-md ai-gradient-text font-bold">AI Summary</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                            Transformers have dominated AI, but their quadratic scaling limits efficiency. New architectures like State Space Models (Mamba) and novel attention mechanisms are emerging to solve this. They offer linear scaling, massive context windows, and faster inference, potentially redefining how we build the next generation of artificial intelligence.
+                        </p>
+</div>
+<p>The Transformer architecture, introduced in 2017 with the seminal paper "Attention Is All You Need," has been the undisputed king of natural language processing for over half a decade. It is the engine behind ChatGPT, Claude, and Gemini. However, as we push towards Artificial General Intelligence (AGI), the fundamental limitations of the Transformer are becoming impossible to ignore.</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-xl mb-sm" id="the-bottleneck">The Quadratic Bottleneck</h2>
+<p>The core issue lies in the self-attention mechanism. For every new token added to the context window, the model must calculate its relationship with every preceding token. This results in $O(N^2)$ time and memory complexity. When processing a 100k token document, the compute required becomes astronomical.</p>
+<p>Researchers have spent years trying to create "efficient transformers"—Linear Attention, Sparse Attention, Longformer—but these often trade off performance for speed. The industry needs a paradigm shift, not just an optimization.</p>
+<!-- Sponsored Ad Inline -->
+<div class="my-xl p-md bg-surface-container rounded-lg border border-outline-variant/20 flex flex-col sm:flex-row items-center gap-md">
+<div class="w-full sm:w-1/3 h-32 bg-surface-container-high rounded-md flex items-center justify-center">
+<span class="material-symbols-outlined text-outline text-4xl">ad_units</span>
+</div>
+<div class="w-full sm:w-2/3">
+<div class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-xs">Sponsored</div>
+<h3 class="font-label-md text-on-surface text-lg mb-xs">Scale your ML models effortlessly</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-sm">CloudCompute AI provides serverless GPU infrastructure optimized for custom LLM training.</p>
+<a class="text-primary font-label-md hover:underline" href="#">Learn more →</a>
+</div>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-xl mb-sm" id="enter-ssms">Enter State Space Models (SSMs)</h2>
+<p>Enter the challengers: State Space Models (SSMs), with Mamba currently leading the charge. SSMs draw inspiration from control theory and signal processing. Unlike Transformers, they compress history into a hidden state, similar to Recurrent Neural Networks (RNNs), but they process sequences in parallel during training like Transformers.</p>
+<p>The magic of Mamba lies in its selective state space. It learns to filter out irrelevant information and remember only what matters. This achieves linear $O(N)$ scaling. You can feed it a million tokens, and the memory footprint remains constant. Early benchmarks show SSMs matching or beating Transformers at scale, while using a fraction of the compute during inference.</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-xl mb-sm" id="hybrid-future">A Hybrid Future</h2>
+<p>It's unlikely Transformers will disappear overnight. The most probable near-term future is hybrid architectures. We might see models that use SSMs to process massive context windows cheaply, combined with a few high-precision Transformer layers to handle complex reasoning tasks.</p>
+<p>The architecture of AI is evolving. As we move beyond the attention bottleneck, we open the door to truly continuous, lifelong learning systems that can process the world's information without forgetting.</p>
+</div>
+<!-- Tags -->
+<div class="mt-xl pt-md border-t border-outline-variant/20 flex flex-wrap gap-xs">
+<span class="px-3 py-1 bg-surface-container text-on-surface-variant font-label-sm rounded-full">Artificial Intelligence</span>
+<span class="px-3 py-1 bg-surface-container text-on-surface-variant font-label-sm rounded-full">Machine Learning</span>
+<span class="px-3 py-1 bg-surface-container text-on-surface-variant font-label-sm rounded-full">Transformers</span>
+<span class="px-3 py-1 bg-surface-container text-on-surface-variant font-label-sm rounded-full">Mamba</span>
+</div>
+<!-- Comments Section -->
+<section class="mt-2xl">
+<h3 class="font-headline-lg text-2xl text-on-surface mb-md">Comments (12)</h3>
+<div class="flex gap-sm mb-xl">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex-shrink-0"></div>
+<div class="flex-grow">
+<textarea class="w-full bg-transparent border-b border-outline-variant focus:border-primary focus:ring-0 resize-none font-body-md text-on-surface transition-colors" placeholder="Add a comment..." rows="2"></textarea>
+<div class="flex justify-end mt-sm">
+<button class="bg-surface-container text-on-surface px-4 py-2 rounded-full font-label-md hover:bg-surface-container-high transition-colors">Post</button>
+</div>
+</div>
+</div>
+<!-- Placeholder for actual comments -->
+<div class="space-y-lg">
+<div class="flex gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex-shrink-0 overflow-hidden">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6zOpuTsp9HnutjhjNSeu2zclPPKmsaEPNxkXljZkUV4kwN-qWQy2rahOlTvQhc-H5UE38r-t9xoBC-CNhmijw69ZEWbt7Ckuu3nPkbe15AsG4RjdtHzgulZ0w37N0BCVQ4wQlxufSYtxYG141L-6khK2Z6wHgh7Yh0Xo73cj2lQaY5cqz_LjM8zLgb8m_CwoA50jzXru5vsiO1myI3B6ME2Q8-ibYNmIKYQ6dvqQk6R18Q2C6N7xWX90ME8vSIlBpkQ7-MkThcg"/>
+</div>
+<div>
+<div class="font-label-md text-on-surface">Alex Mercer <span class="font-body-md text-label-sm text-on-surface-variant ml-2">2 hours ago</span></div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Fascinating read. The implications of linear scaling for edge devices are huge. Do you think SSMs will completely replace attention in vision models too?</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</article>
+<!-- Right Sidebar -->
+<aside class="hidden lg:block lg:col-span-3 pt-xl pl-lg border-l border-outline-variant/10">
+<div class="sticky top-24 space-y-xl">
+<!-- Table of Contents -->
+<div>
+<h4 class="font-label-md text-on-surface uppercase tracking-wider mb-sm">In this article</h4>
+<nav class="flex flex-col space-y-2 font-body-md text-sm">
+<a class="text-on-surface-variant hover:text-primary transition-colors pl-2 border-l-2 border-transparent hover:border-primary" href="#the-bottleneck">The Quadratic Bottleneck</a>
+<a class="text-primary font-medium pl-2 border-l-2 border-primary" href="#enter-ssms">Enter State Space Models (SSMs)</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pl-2 border-l-2 border-transparent hover:border-primary" href="#hybrid-future">A Hybrid Future</a>
+</nav>
+</div>
+<!-- Display Ad -->
+<div class="bg-surface-container rounded-lg p-md text-center border border-outline-variant/20">
+<div class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-sm">Advertisement</div>
+<div class="w-full aspect-square bg-surface-container-high rounded flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-4xl mb-2">rocket_launch</span>
+<span class="font-label-md">Deploy LLMs Fast</span>
+</div>
+</div>
+<!-- Newsletter Signup -->
+<div class="bg-surface p-md rounded-xl border border-outline-variant/20 shadow-sm">
+<h4 class="font-headline-lg text-xl text-on-surface mb-xs">Subscribe to the future</h4>
+<p class="font-body-md text-sm text-on-surface-variant mb-md">Get weekly deep dives into AI architecture and engineering.</p>
+<form class="space-y-sm">
+<input class="w-full bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-3 py-2 font-body-md text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Your email address" type="email"/>
+<button class="w-full bg-on-surface text-surface-container-lowest font-label-md py-2 rounded-lg hover:bg-on-surface-variant transition-colors" type="submit">Subscribe</button>
+</form>
+</div>
+</div>
+</aside>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest w-full py-xl border-t border-outline-variant/30 mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center px-xl max-w-container-max mx-auto gap-md">
+<!-- Brand -->
+<div class="font-headline-lg text-headline-lg font-black text-on-surface">inkBlog</div>
+<!-- Links -->
+<div class="flex flex-wrap justify-center gap-md font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-primary underline transition-all" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary underline transition-all" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary underline transition-all" href="#">AI Ethics</a>
+<a class="text-on-surface-variant hover:text-primary underline transition-all" href="#">Contact</a>
+</div>
+<!-- Copyright -->
+<div class="font-body-md text-body-md text-on-surface-variant">
+                © 2024 inkBlog. Crafted for the curious mind.
+            </div>
+</div>
+</footer>
+<script>
+        // Reading Progress Bar Logic
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height);
+            document.getElementById('progressBar').style.transform = `scaleX(${scrolled})`;
+        });
+    </script>
+</body></html>

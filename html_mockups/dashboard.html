@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>inkBlog AI Writing Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:wght@400..600&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#f7f9fb",
+                        "outline-variant": "#c3c6d7",
+                        "on-surface": "#191c1e",
+                        "surface-container-high": "#e6e8ea",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary": "#004ac6",
+                        "surface-tint": "#0053db",
+                        "secondary-container": "#8a4cfc",
+                        "surface-variant": "#e0e3e5",
+                        "on-error-container": "#93000a",
+                        "surface": "#f7f9fb",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "on-tertiary-container": "#d7f6ff",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "tertiary-container": "#00788c",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-fixed": "#00174b",
+                        "primary-fixed": "#dbe1ff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "surface-container-low": "#f2f4f6",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed": "#001f26",
+                        "inverse-surface": "#2d3133",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f7f9fb",
+                        "primary-container": "#2563eb",
+                        "on-secondary-fixed": "#25005a",
+                        "surface-container": "#eceef0",
+                        "secondary-fixed": "#eaddff",
+                        "outline": "#737686",
+                        "on-surface-variant": "#434655",
+                        "tertiary-fixed": "#acedff",
+                        "on-secondary-container": "#fffbff",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "on-primary-container": "#eeefff",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1e",
+                        "inverse-primary": "#b4c5ff",
+                        "secondary": "#712ae2",
+                        "surface-dim": "#d8dadc",
+                        "error": "#ba1a1a",
+                        "tertiary": "#005e6e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "8px",
+                        "lg": "40px",
+                        "md": "24px",
+                        "container-max": "1280px",
+                        "2xl": "104px",
+                        "base": "4px",
+                        "xl": "64px",
+                        "sm": "16px",
+                        "reading-width": "720px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Bricolage Grotesque"],
+                        "label-md": ["Inter"],
+                        "display-lg-mobile": ["Bricolage Grotesque"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Bricolage Grotesque"],
+                        "headline-lg": ["Bricolage Grotesque"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "serif": ["Playfair Display", "serif"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+                        "display-lg": ["64px", { "lineHeight": "72px", "letterSpacing": "-0.04em", "fontWeight": "800" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+            border-radius: 28px; /* Using explicit requested value for high-end aesthetic as per prompt override intent */
+        }
+        .content-serif {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-[#FCFCFD] text-on-surface min-h-screen relative overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Ambient Mesh Gradients -->
+<div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+<div class="absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-secondary-container/10 blur-[120px]"></div>
+<div class="absolute bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-tertiary-fixed-dim/10 blur-[100px]"></div>
+</div>
+<!-- TopNavBar Shared Component -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/20 shadow-sm transition-transform duration-200">
+<div class="flex items-center gap-sm">
+<span class="font-headline-lg text-headline-lg text-primary tracking-tight">inkBlog</span>
+</div>
+<!-- Search left as conceptual per JSON 'search_bar: on_left' implicitly in layout -->
+<div class="hidden md:flex flex-1 max-w-md mx-8">
+<div class="relative w-full group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
+<input class="w-full bg-transparent border-b border-outline-variant/50 pb-2 pl-10 pr-4 text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors font-body-md text-body-md" placeholder="Search studio..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-300">Collaborate</button>
+<button class="font-label-md text-label-md bg-primary-container text-on-primary-container px-6 py-2 rounded-full hover:shadow-md transition-all duration-300">Publish</button>
+<div class="flex gap-xs ml-4 border-l border-outline-variant/30 pl-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 hover:scale-100"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 hover:scale-100"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span></button>
+</div>
+</div>
+</header>
+<!-- SideNavBar Shared Component -->
+<nav class="fixed left-0 top-0 h-screen w-64 z-40 flex flex-col p-4 space-y-6 bg-surface-container-lowest/80 backdrop-blur-2xl border-r border-outline-variant/30 shadow-lg pt-[88px] hidden lg:flex">
+<div class="px-4 mb-4">
+<h2 class="font-headline-xl text-headline-xl text-on-surface text-lg">Creative Studio</h2>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm mt-1">AI-Native Editor</p>
+</div>
+<button class="mx-2 bg-gradient-to-r from-secondary-container to-tertiary-container text-on-secondary-container font-label-md text-label-md py-3 rounded-xl shadow-sm hover:shadow-md transition-all flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">add</span> New Story
+        </button>
+<div class="flex-1 flex flex-col gap-1 mt-4">
+<a class="flex items-center gap-3 px-4 py-3 bg-primary-container text-on-primary-container rounded-xl font-bold font-label-md text-label-md translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">edit_note</span> Studio
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md hover:bg-surface-container-high transition-all duration-300" href="#">
+<span class="material-symbols-outlined">auto_stories</span> Library
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md hover:bg-surface-container-high transition-all duration-300" href="#">
+<span class="material-symbols-outlined">analytics</span> Insights
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md hover:bg-surface-container-high transition-all duration-300" href="#">
+<span class="material-symbols-outlined">description</span> Drafts
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md hover:bg-surface-container-high transition-all duration-300" href="#">
+<span class="material-symbols-outlined">inventory_2</span> Archive
+            </a>
+</div>
+<div class="mt-auto flex flex-col gap-1 border-t border-outline-variant/20 pt-4">
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md transition-all duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">help_outline</span> Help
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-variant/50 rounded-xl font-label-md text-label-md transition-all duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span> Settings
+            </a>
+</div>
+</nav>
+<!-- Main Workspace -->
+<main class="relative z-10 lg:ml-64 pt-[104px] pb-[120px] min-h-screen flex justify-center px-4 md:px-8 xl:gap-12">
+<!-- Left Floating Panel: AI Commands -->
+<aside class="hidden xl:block w-[280px] shrink-0 sticky top-[120px] h-fit z-20">
+<div class="glass-panel p-6 flex flex-col gap-6">
+<div class="flex items-center gap-3 border-b border-outline-variant/20 pb-4">
+<div class="w-8 h-8 rounded-full bg-gradient-to-tr from-secondary to-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-white text-[18px]">temp_preferences_custom</span>
+</div>
+<h3 class="font-headline-lg text-[18px] font-semibold text-on-surface tracking-tight">AI Commands</h3>
+</div>
+<div class="flex flex-col gap-2">
+<button class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-variant/50 text-on-surface font-label-md text-label-md transition-colors group">
+<span class="text-outline group-hover:text-primary transition-colors font-mono text-sm w-5">/</span>
+<span>rewrite</span>
+<span class="material-symbols-outlined ml-auto text-[18px] text-outline opacity-0 group-hover:opacity-100 transition-opacity">magic_button</span>
+</button>
+<button class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-variant/50 text-on-surface font-label-md text-label-md transition-colors group">
+<span class="text-outline group-hover:text-primary transition-colors font-mono text-sm w-5">/</span>
+<span>expand</span>
+<span class="material-symbols-outlined ml-auto text-[18px] text-outline opacity-0 group-hover:opacity-100 transition-opacity">unfold_more</span>
+</button>
+<button class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-variant/50 text-on-surface font-label-md text-label-md transition-colors group">
+<span class="text-outline group-hover:text-primary transition-colors font-mono text-sm w-5">/</span>
+<span>generate-image</span>
+<span class="material-symbols-outlined ml-auto text-[18px] text-outline opacity-0 group-hover:opacity-100 transition-opacity">image</span>
+</button>
+<button class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-variant/50 text-on-surface font-label-md text-label-md transition-colors group">
+<span class="text-outline group-hover:text-primary transition-colors font-mono text-sm w-5">/</span>
+<span>tone-check</span>
+<span class="material-symbols-outlined ml-auto text-[18px] text-outline opacity-0 group-hover:opacity-100 transition-opacity">psychology</span>
+</button>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/20">
+<p class="font-body-md text-[13px] text-on-surface-variant leading-relaxed">Select text and type <span class="bg-surface-variant px-1.5 py-0.5 rounded text-on-surface font-mono text-xs shadow-sm">/</span> or <span class="bg-surface-variant px-1.5 py-0.5 rounded text-on-surface font-mono text-xs shadow-sm">Space</span> to conjure AI assistance.</p>
+</div>
+</div>
+</aside>
+<!-- Center: Writing Stage -->
+<article class="w-full max-w-reading-width shrink-0 mt-8 relative">
+<!-- Contextual Toolbar (Hidden by default, shown concept) -->
+<div class="absolute -top-16 left-0 opacity-0 transition-opacity duration-300 glass-panel px-4 py-2 flex gap-4 items-center">
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[20px]">format_bold</span></button>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[20px]">format_italic</span></button>
+<div class="w-[1px] h-4 bg-outline-variant/50"></div>
+<button class="text-secondary hover:text-primary text-sm font-label-md font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">auto_awesome</span> AI Edit</button>
+</div>
+<div class="outline-none focus:outline-none" contenteditable="true">
+<h1 class="content-serif text-[44px] md:text-[56px] leading-[1.1] text-on-surface tracking-tight mb-8 font-medium">The Ethics of Synthetic Creativity</h1>
+<p class="content-serif text-[20px] md:text-[22px] leading-[1.8] text-on-surface-variant mb-6">
+                    In an era where algorithms can compose symphonies, draft compelling narratives, and generate breathtaking visual art, the boundaries of human ingenuity are increasingly blurred. We stand on the precipice of a new creative epoch, one characterized not merely by human endeavor, but by profound symbiosis with synthetic intelligence.
+                </p>
+<p class="content-serif text-[20px] md:text-[22px] leading-[1.8] text-on-surface-variant mb-12">
+                    The question is no longer whether machines can create, but rather what their creations mean for the human condition. When an AI produces a masterpiece, who is the author? Is it the engineer who crafted the neural network, the user who engineered the prompt, or the collective digital consciousness that formed the training data?
+                </p>
+<figure class="my-14 relative group cursor-pointer">
+<div class="absolute inset-0 bg-primary/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm z-10">
+<button class="glass-panel px-4 py-2 text-on-surface font-label-md flex items-center gap-2 hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span> Edit Image
+                        </button>
+</div>
+<img alt="Featured image for synthetic creativity" class="w-full h-auto rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] ring-1 ring-outline-variant/10 object-cover aspect-[21/9]" src="https://lh3.googleusercontent.com/aida/ADBb0uj0pzrbGPsXXa6_PICzXyUDvKC7HNcDneHrDNkuzcmQxj6zXYtE85J1T0mRSXU9Zm-rpGT8nBGMm8hj51mq4sYEFL7g1-ZoA8LG-G8OME0CFkDgtIvtbkDPWltzZNF7slvx1Q8DKVT8ArpGHYNkb4I0yncDKfBmtC-pyIyrSURD1q7Lq0t9sjbfXuZeUaFqfxyOJWDfNAyFnPKKHbQdrl3b-mBAs5JU71g0VHNHVvp9bsyBiywdBZ2T6g"/>
+<figcaption class="text-center font-body-md text-sm text-on-surface-variant mt-4 italic">Visualizing the intersection of neural networks and human thought patterns.</figcaption>
+</figure>
+<h2 class="content-serif text-[32px] text-on-surface mt-12 mb-6 font-medium">The Authorship Dilemma</h2>
+<p class="content-serif text-[20px] md:text-[22px] leading-[1.8] text-on-surface-variant mb-6">
+                    Traditional copyright laws were forged in an industrial age, ill-equipped to handle the nuances of generative models. We must evolve our understanding of intellectual property to recognize the collaborative nature of AI-assisted creation. It is a dance between human intent and machine execution.
+                </p>
+<!-- Active editing line cursor concept -->
+<p class="content-serif text-[20px] md:text-[22px] leading-[1.8] text-on-surface-variant relative inline-block">
+                    As we navigate this uncharted territory, the focus must shift from pure origin to the resulting impact. The ethical imperative lies in transparency.<span class="inline-block w-0.5 h-[1.2em] bg-primary animate-pulse align-middle ml-1"></span>
+</p>
+</div>
+</article>
+<!-- Right Floating Panel: Studio Insights -->
+<aside class="hidden 2xl:block w-[300px] shrink-0 sticky top-[120px] h-fit z-20">
+<div class="glass-panel p-6 flex flex-col gap-8">
+<!-- Live Preview Block -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-center mb-2">
+<h3 class="font-headline-lg text-[16px] font-semibold text-on-surface tracking-tight">Live Preview</h3>
+<button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">open_in_new</span></button>
+</div>
+<div class="w-full aspect-[4/3] bg-surface rounded-xl border border-outline-variant/20 shadow-inner overflow-hidden p-3 relative pointer-events-none select-none opacity-80">
+<div class="w-3/4 h-2 bg-outline-variant/40 rounded mb-4"></div>
+<div class="w-full h-1.5 bg-outline-variant/20 rounded mb-2"></div>
+<div class="w-full h-1.5 bg-outline-variant/20 rounded mb-2"></div>
+<div class="w-5/6 h-1.5 bg-outline-variant/20 rounded mb-4"></div>
+<div class="w-full h-16 bg-primary/10 rounded mb-4"></div>
+</div>
+</div>
+<div class="h-px w-full bg-outline-variant/20"></div>
+<!-- Insights Block -->
+<div class="flex flex-col gap-5">
+<h3 class="font-headline-lg text-[16px] font-semibold text-on-surface tracking-tight flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">insights</span>
+                        AI Insights
+                    </h3>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-bright rounded-xl p-3 border border-outline-variant/10 text-center">
+<p class="font-label-sm text-outline uppercase tracking-wider mb-1">Readability</p>
+<p class="font-headline-lg text-[20px] text-tertiary-container font-bold">High</p>
+</div>
+<div class="bg-surface-bright rounded-xl p-3 border border-outline-variant/10 text-center relative overflow-hidden">
+<div class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-green-400 to-emerald-500 w-[92%]"></div>
+<p class="font-label-sm text-outline uppercase tracking-wider mb-1">SEO Score</p>
+<p class="font-headline-lg text-[20px] text-on-surface font-bold">92</p>
+</div>
+</div>
+<div class="flex flex-col gap-3 mt-2">
+<p class="font-label-md text-sm text-on-surface font-semibold">Smart Suggestions</p>
+<div class="flex gap-3 items-start bg-primary-fixed/30 p-3 rounded-xl border border-primary-fixed-dim/50 cursor-pointer hover:bg-primary-fixed/50 transition-colors">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">lightbulb</span>
+<p class="font-body-md text-[13px] text-on-primary-fixed leading-snug">Consider adding a real-world example to strengthen the 'Authorship Dilemma' section.</p>
+</div>
+<div class="flex gap-3 items-start p-3 rounded-xl hover:bg-surface-variant/30 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-outline text-[18px] mt-0.5">spellcheck</span>
+<p class="font-body-md text-[13px] text-on-surface-variant leading-snug">Vocabulary is strong. Pacing flows well in the introduction.</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Floating Dock -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
+<div class="glass-panel rounded-full px-2 py-2 flex items-center gap-1 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] border-white/60">
+<button class="px-5 py-2.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-all font-label-md flex items-center gap-2 group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">history</span>
+<span class="hidden sm:inline">History</span>
+</button>
+<div class="w-[1px] h-6 bg-outline-variant/30 mx-1"></div>
+<button class="px-5 py-2.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-all font-label-md flex items-center gap-2 group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">center_focus_strong</span>
+<span class="hidden sm:inline">Zen Mode</span>
+</button>
+<div class="w-[1px] h-6 bg-outline-variant/30 mx-1"></div>
+<button class="px-6 py-2.5 rounded-full bg-on-surface text-surface hover:bg-inverse-surface transition-all font-label-md font-bold flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span> 
+                Saved
+            </button>
+</div>
+</div>
+</body></html>
